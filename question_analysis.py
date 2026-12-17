@@ -12,6 +12,8 @@ from plots import exam_stats, render_comparison, render_single_exam
 
 st.title("WUCT Exam Review")
 
+st.markdown("This is for reviewing past exam scores. To predict difficulties of new questions, see [Exam Analysis](https://wuct-exam-analysis.streamlit.app/).")
+
 sc_files = st.file_uploader(
     "Upload scores here. Make sure you downloaded the scores from GradeScope as csv files.",
     type="csv",
