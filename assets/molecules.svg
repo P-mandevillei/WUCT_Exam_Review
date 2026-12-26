@@ -1,0 +1,25 @@
+<svg aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#a5dab1" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <g opacity=".37">
+      <path d="M-42 99 31 57l73 42v84l-73 42-73-42ZM104 99l73-42 73 42v84l-73 42-73-42M177 57v-84M31 225v84M177 225v84l73 42M250 99l73-42 56 32M250 183l73 42"/>
+      <path d="M40 69 93 100M93 181l-53 31M117 107v68M179 71l58 34M237 177l-58 34M188 300v-67"/>
+      <path d="M1106 242l76-44v-86l75-43 75 43v86l-75 43-75-43M1257 69v-86M1332 112l75-43 75 43v86l-75 43-75-43M1407 241v86M1182 112l-61-35M1257 241v63"/>
+      <path d="M1194 120v71M1206 199l51 29M1264 85l54 32M1345 120l61-36M1345 191l61 35"/>
+    </g>
+    <g fill="#255d38" stroke-width="2" opacity=".75">
+      <circle cx="31" cy="57" r="10"/><circle cx="104" cy="183" r="14"/>
+      <circle cx="177" cy="57" r="7"/><circle cx="250" cy="99" r="10"/>
+      <circle cx="323" cy="225" r="6"/><circle cx="1182" cy="198" r="10"/>
+      <circle cx="1257" cy="69" r="13"/><circle cx="1332" cy="112" r="7"/>
+      <circle cx="1407" cy="241" r="12"/><circle cx="1121" cy="77" r="5"/>
+    </g>
+    <g fill="#b8e8bc" stroke="none" opacity=".62">
+      <circle cx="31" cy="225" r="7"/><circle cx="104" cy="99" r="5"/>
+      <circle cx="177" cy="225" r="8"/><circle cx="250" cy="183" r="5"/>
+      <circle cx="323" cy="57" r="5"/><circle cx="379" cy="89" r="3"/>
+      <circle cx="1106" cy="242" r="4"/><circle cx="1182" cy="112" r="6"/>
+      <circle cx="1257" cy="241" r="6"/><circle cx="1332" cy="198" r="9"/>
+      <circle cx="1407" cy="69" r="6"/>
+    </g>
+  </g>
+</svg>

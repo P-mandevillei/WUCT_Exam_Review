@@ -8,13 +8,37 @@ import pandas as pd
 import plotly.express as px
 import seaborn as sns
 from matplotlib import pyplot as plt
+from matplotlib.ticker import MaxNLocator, PercentFormatter
 
-from constants import DIFF_BINS, binary_cmap, consistency_cmap, quality_cmap
+from constants import DIFF_BINS, GREEN, RED, binary_cmap, consistency_cmap, quality_cmap
+
+
+def style_histogram(ax, label, *, percentage=False):
+    ax.set_xlabel(label)
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    if percentage:
+        ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color="#dce7df")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["bottom", "left"]].set_color("#91a695")
+    legend = ax.get_legend()
+    if legend is not None:
+        title = legend.get_title().get_text().replace("_", " ").capitalize()
+        sns.move_legend(
+            ax, "center left", bbox_to_anchor=(1, .5), frameon=False,
+            title="Question quality" if title == "Quality" else title,
+        )
+
+
+def score_range(scores):
+    """Use a percentage scale while retaining any extra credit or deductions."""
+    return min(0, scores.min()), max(1, scores.max())
 
 
 def draw_diff_thre(ax):
     for threshold in DIFF_BINS[1:-1]:
-        ax.axvline(threshold, color="red", linestyle="--", alpha=0.3)
+        ax.axvline(threshold, color=RED, linestyle="--", alpha=0.5)
 
 
 def plot_q_breakdown(ax, df_long, plot_type, **kwargs):
@@ -107,7 +131,7 @@ def plot_consistency(summary, display_name):
             "discrimination_index": ":.3f",
             "quality": True,
         },
-        title=f"Reliability Diagnostic Map, {display_name}",
+        title=display_name,
         labels={
             "correlation": "Item-Total Correlation",
             "alpha_increase": "Change in Alpha if Deleted",
@@ -117,6 +141,9 @@ def plot_consistency(summary, display_name):
     fig.add_hline(y=0, line_dash="dash", line_color="gray")
     fig.add_vline(x=0.3, line_dash="dash", line_color="gray")
     fig.update_layout(
+        title_font_color=GREEN,
+        legend=dict(orientation="h", y=-.2),
+        margin=dict(l=5, r=10, t=55, b=10),
         xaxis_title="Item-Total Correlation",
         yaxis_title="Change in Alpha if Deleted",
         legend_title="Question Quality",
@@ -126,22 +153,24 @@ def plot_consistency(summary, display_name):
 
 
 def exam_average_distribution(stats_df):
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10, 3))
     sns.histplot(
         stats_df,
         x="normalized_mean",
         hue="internal_consistency",
         palette=consistency_cmap,
         bins=10,
+        binrange=score_range(stats_df["normalized_mean"]),
         multiple="stack",
         ax=ax,
     )
-    ax.set_title("Distribution of Average Normalized Exam Total")
+    style_histogram(ax, "Average score", percentage=True)
+    ax.set_ylabel("Number of exams")
     return fig
 
 
 def exam_consistency_distribution(stats_df):
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10, 3))
     sns.histplot(
         stats_df,
         x="cronbach_alpha",
@@ -151,35 +180,39 @@ def exam_consistency_distribution(stats_df):
         palette=consistency_cmap,
         multiple="stack",
     )
-    ax.set_title("Distribution of Cronbach's Alpha")
+    style_histogram(ax, "Cronbach's alpha")
+    ax.set_ylabel("Number of exams")
     return fig
 
 
 def exam_question_distribution(stats_df, total_sc_df, plot_type):
-    fig, ax = plt.subplots(figsize=(6, max(2, int(stats_df.shape[0] / 5))))
+    fig, ax = plt.subplots(figsize=(9, max(2, stats_df.shape[0] / 3)))
     plot_exam_breakdown(ax, total_sc_df, plot_type)
-    ax.set_title("Normalized Exam Averages (± SD)")
-    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_xlabel("Average score (± SD)" if plot_type == "bar" else "Score")
+    ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), title="Internal consistency", frameon=False)
     return fig
 
 
 def single_average_distribution(summary, display_name):
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10, 3))
     sns.histplot(
         summary,
         x="avg",
         hue="quality",
         palette=quality_cmap,
         bins=10,
+        binrange=score_range(summary["avg"]),
         multiple="stack",
         ax=ax,
     )
     ax.set_title(f"Average Question Scores, {display_name}")
+    style_histogram(ax, "Average score", percentage=True)
     return fig
 
 
 def single_discrimination_distribution(summary, display_name):
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10, 3))
     sns.histplot(
         summary,
         x="discrimination_index",
@@ -189,6 +222,7 @@ def single_discrimination_distribution(summary, display_name):
         ax=ax,
     )
     ax.set_title(f"Discrimination Index, {display_name}")
+    style_histogram(ax, "Discrimination index")
     return fig
 
 
@@ -250,13 +284,17 @@ def comparison_overview_distribution(
         "multiple": "stack",
     }
     if bins is not None:
-        first_kwargs["bins"] = bins
-        second_kwargs["bins"] = bins
+        bounds = score_range(pd.concat([summary[x], summary2[x]]))
+        first_kwargs.update(bins=bins, binrange=bounds)
+        second_kwargs.update(bins=bins, binrange=bounds)
 
     sns.histplot(**first_kwargs)
     ax1.set_title(display_name)
     sns.histplot(**second_kwargs)
     ax2.set_title(display_name2)
+    for ax in (ax1, ax2):
+        style_histogram(ax, "Average score" if metric == "average" else "Discrimination index",
+                        percentage=metric == "average")
     fig.suptitle(title, fontsize=14)
     fig.tight_layout()
     return fig

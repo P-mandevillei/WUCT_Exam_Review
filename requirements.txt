@@ -1,4 +1,5 @@
-streamlit
+streamlit>=1.58.0
+plotly
 seaborn
 numpy
 pandas

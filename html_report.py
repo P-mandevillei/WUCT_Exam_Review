@@ -28,12 +28,12 @@ from figures import (
 REPORT_CSS = r"""
 :root {
   color-scheme: light;
-  --primary: #ff4b4b;
-  --text: #31333f;
-  --muted: #6b7280;
-  --border: #e5e7eb;
+  --primary: #255d38;
+  --text: #212529;
+  --muted: #45574a;
+  --border: #d4dfd7;
   --surface: #ffffff;
-  --surface-muted: #f8fafc;
+  --surface-muted: #f0f5f1;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -49,7 +49,7 @@ body {
   margin: 0 auto;
   padding: 3rem 0 5rem;
 }
-h1 { font-size: 2.5rem; margin: 0 0 .25rem; letter-spacing: -.035em; }
+h1 { color: var(--primary); font-size: 2.5rem; margin: 0 0 .25rem; letter-spacing: -.035em; }
 h2 {
   margin: 3rem 0 1rem;
   padding-bottom: .45rem;
@@ -63,7 +63,7 @@ h3 { margin: 2rem 0 .8rem; font-size: 1.3rem; }
   padding: .9rem 1rem;
   border-left: .3rem solid var(--primary);
   border-radius: .25rem;
-  background: #fff7f7;
+  background: var(--surface-muted);
 }
 .tabset { margin: .5rem 0 1.5rem; }
 .tab-buttons {
@@ -481,7 +481,7 @@ class HtmlReportRenderer:
             ]
         )
 
-    def render(self, model: ReportModel, selected_pairs: list[tuple[str, str]]) -> str:
+    def render(self, model: ReportModel, selected_pairs: list[tuple[str, str]], *, demo=False) -> str:
         individual_tabs = self.tabs(
             [(exam.display_name, self.single_exam(exam)) for exam in model.exams]
         )
@@ -500,18 +500,21 @@ class HtmlReportRenderer:
 
         generated_at = datetime.now().astimezone().strftime("%B %d, %Y at %I:%M %p %Z")
         plotly_js = get_plotlyjs()
+        title = "WUCT Exam Review"
+        if demo:
+            title += " · Demo with fictional scores"
         return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WUCT Exam Review Report</title>
+  <title>{title} Report</title>
   <style>{REPORT_CSS}</style>
   <script>{plotly_js}</script>
 </head>
 <body>
   <main class="report-shell">
-    <h1>WUCT Exam Review</h1>
+    <h1>{title}</h1>
     <p class="report-meta">Static report generated {html.escape(generated_at)}</p>
     <div class="callout">This self-contained report includes calculated statistics and rendered graphics. The original CSV files are not required to view it.</div>
     {self.exam_breakdown(model)}
@@ -528,6 +531,8 @@ def generate_html_report(
     model: ReportModel,
     selected_pairs: list[tuple[str, str]] | None = None,
     progress_callback: Callable[[int, int], None] | None = None,
+    *,
+    demo: bool = False,
 ) -> bytes:
     """Return a complete UTF-8 HTML report suitable for direct download."""
 
@@ -536,4 +541,4 @@ def generate_html_report(
     if progress_callback is not None:
         progress_callback(0, total_plots)
     renderer = HtmlReportRenderer(total_plots, progress_callback)
-    return renderer.render(model, selected_pairs).encode("utf-8")
+    return renderer.render(model, selected_pairs, demo=demo).encode("utf-8")

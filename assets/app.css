@@ -1,0 +1,174 @@
+@font-face {
+  font-family: "Open Sans";
+  src: url("open-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url("lora.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --wuct: #255d38;
+  --ink: #212529;
+  --line: #d4dfd7;
+  --sans: "Open Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif: Lora, Georgia, serif;
+}
+.stApp { background: white; color: var(--ink); font-family: var(--sans); }
+[data-testid=stHeader] {
+  background: var(--wuct);
+  color: white;
+  border-bottom: 1px solid #ffffff29;
+  padding-inline: max(1rem, calc((100% - 1080px)/2));
+}
+[data-testid=stHeader] :is(a, a *, button) { color: white; }
+[data-testid=stHeader] a p {
+  font: 800 .82rem/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+[data-testid=stHeader] a:hover, [data-testid=stHeader] a[aria-current=page] {
+  background: #ffffff20;
+}
+[data-testid=stHeader] a:has(img) { min-width: 7rem; flex-shrink: 0; }
+[data-testid=stHeader] img {
+  clip-path: inset(1px);
+  height: auto !important;
+  width: 6.85rem !important;
+  max-height: 3.25rem !important;
+  max-width: none !important;
+}
+[data-testid=stHeader] .rc-overflow { justify-content: flex-end; }
+[data-testid=stHeader] [data-testid=stExpandSidebarButton] span { color: white; }
+[data-testid=stHeader] [data-testid=stExpandSidebarButton]::before {
+  content: "Menu";
+  font: 700 .78rem/1.4 var(--sans);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+[data-testid=stHeader] :has(> [data-testid=stExpandSidebarButton]) { min-width: 5rem; }
+[data-testid=stHeader] a:not(:has(img)) { padding: .5rem .9rem; }
+[data-testid=stMain] { overflow-x: clip; }
+[data-testid=stMainBlockContainer] {
+  max-width: 1180px;
+  padding: 3.75rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+}
+.wuct-mast {
+  background: var(--wuct);
+  color: white;
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) clamp(1rem, 2.5vw, 2.1rem);
+  padding: clamp(2.5rem, 4vw, 4rem) 1.25rem;
+  text-wrap: balance;
+}
+.wuct-mast::before {
+  content: "";
+  background: url("molecules.svg") center / 100% 100% no-repeat;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to right, black, transparent 28%, transparent 72%, black);
+}
+.wuct-mast small {
+  display: block;
+  font: 800 .82rem/1.5 var(--sans);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #d6efda;
+}
+.stApp .wuct-mast h1 {
+  color: white;
+  font: 800 clamp(2.5rem, 4.5vw, 3.8rem)/1.12 var(--sans);
+  letter-spacing: -.035em;
+  margin: .2em auto .3em;
+  padding: 0;
+}
+.stApp .wuct-mast p {
+  font: 400 clamp(1.08rem, 1.5vw, 1.28rem)/1.55 var(--serif);
+  color: white;
+  margin: 0 auto;
+  max-width: 42rem;
+}
+.stApp :is(h2, h3) {
+  font-family: var(--sans);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  padding: 0 0 .45rem;
+}
+.stApp h2 { font-size: clamp(1.7rem, 2.5vw, 2rem); }
+.stApp h3 { font-size: 1.3rem; color: var(--wuct); }
+.stApp [data-testid=stMarkdown] p { font: 400 1.09rem/1.6 var(--serif); }
+.stApp [data-testid=stCaptionContainer] p { font: 400 .94rem/1.55 var(--sans); color: #45574a; }
+.stApp [data-testid=stMain] :is(button, button p, summary p, label p) {
+  font: 600 .96rem/1.5 var(--sans);
+}
+.stApp [data-testid=stMain] hr { border-color: var(--line); margin: 1.25rem 0; }
+.stApp .st-key-scores [data-testid=stFileUploaderDropzone] {
+  background: #f7faf7;
+  border: 1.5px dashed #88a990;
+  border-radius: .65rem;
+  padding: 1.6rem 1rem;
+  gap: .75rem;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.st-key-scores [data-testid=stFileUploaderDropzone]::before {
+  content: "Drag and drop CSV files here";
+  font: 700 1.08rem/1.5 var(--sans);
+  text-align: center;
+}
+.stApp .st-key-scores [data-testid=stFileUploaderDropzone]:hover { background: #f0f6f1; border-color: var(--wuct); }
+.st-key-scores [data-testid=stFileUploaderDropzone] > span { margin: 0 auto; }
+.st-key-scores [data-testid=stFileUploaderDropzoneInstructions] { justify-content: center; padding: 0; text-align: center; }
+.stApp [data-testid=stFileUploaderDropzone] button {
+  background: var(--wuct);
+  border-color: var(--wuct);
+  color: white;
+  padding: .5rem 1.35rem;
+  border-radius: .4rem;
+}
+.stApp [data-testid=stFileUploaderDropzone] button:hover { background: #184326; }
+.stApp [data-testid=stExpander] summary { color: var(--wuct); }
+.stApp .st-key-demo-card {
+  background: #eff6f0;
+  padding: clamp(1.5rem, 2.5vw, 2.1rem);
+  border-radius: .75rem;
+}
+.st-key-demo-card::before {
+  content: "";
+  display: block;
+  width: 100%;
+  max-width: 265px;
+  aspect-ratio: 270 / 92;
+  margin: 0 auto .5rem;
+  background: url("chart.svg") center / contain no-repeat;
+}
+.stApp .st-key-demo-card h3 { font-size: 1.55rem; }
+.stApp .st-key-demo-card a, .stApp .st-key-demo-card a * { color: var(--wuct); }
+.stApp .st-key-demo-card a { padding: .2rem 0; }
+.stApp .st-key-demo-card a p { font: 700 1rem/1.5 var(--sans); }
+.stApp .st-key-demo-card a:hover { background: transparent; text-decoration: underline; }
+@media (max-width: 850px) {
+  [data-testid=stHeader] { padding-inline: .5rem; }
+  [data-testid=stHeader] a:not(:has(img)) { padding: .4rem; }
+  [data-testid=stHeader] a p { font-size: .74rem; }
+  [data-testid=stHeader] a:has(img) { min-width: 5.5rem; }
+  [data-testid=stHeader] img { width: 5.5rem !important; }
+  .wuct-mast small { font-size: .74rem; letter-spacing: .08em; }
+  .wuct-mast::before {
+    opacity: .45;
+    background-size: auto 100%;
+    background-position: left center;
+    mask-image: linear-gradient(to right, black, transparent 35%);
+  }
+  .stApp [data-testid=stMarkdown] p { font-size: 1.02rem; }
+}

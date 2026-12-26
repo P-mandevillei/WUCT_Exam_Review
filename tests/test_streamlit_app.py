@@ -7,6 +7,23 @@ from test_html_report import make_scores
 
 
 class StreamlitAppTests(unittest.TestCase):
+    def test_demo_comparison_and_download_without_uploads(self):
+        app_path = Path(__file__).resolve().parents[1] / "question_analysis.py"
+        app = AppTest.from_file(app_path).run(timeout=30)
+        app.switch_page("demo.py").run(timeout=60)
+        self.assertEqual([], list(app.exception))
+        self.assertEqual([], list(app.get("file_uploader")))
+        self.assertIn("Question 8", app.markdown[0].value)
+        self.assertEqual("Lower Division", app.selectbox[0].value)
+        self.assertEqual("Higher Division", app.selectbox[1].value)
+        self.assertIn("Combined Stats", [tab.label for tab in app.tabs])
+
+        app.button(key="html_report_generate_demo").click().run(timeout=90)
+        self.assertEqual([], list(app.exception))
+        report = app.session_state["html_report_result_demo"]["data"]
+        self.assertIn(b"Demo with fictional scores", report)
+        self.assertIn(b"Lower Division vs Higher Division", report)
+
     def test_uploaded_exams_expose_dynamic_report_controls_and_download(self):
         app_path = Path(__file__).resolve().parents[1] / "question_analysis.py"
         app = AppTest.from_file(app_path).run(timeout=30)

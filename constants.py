@@ -2,7 +2,6 @@ import re
 import matplotlib
 
 matplotlib.use("Agg")
-from matplotlib import pyplot as plt
 
 GROUP_QUANTILE = 0.27
 DI_GOOD = 0.6
@@ -35,7 +34,9 @@ CA_BINS = [0, CA_ACCEPTABLE, CA_RELIABLE, 1] # (a,b]
 CA_LABELS = [CA_LAB_UNRELIABLE, CA_LAB_ACCEPTABLE, CA_LAB_RELIABLE]
 BINARY_LABELS = [BINARY_LOW, BINARY_HIGH]
 
-colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
-quality_cmap = {DIS_GOOD: colors[2], DIS_OK: colors[0], DIS_POOR: colors[1], DIS_NEED_REVIEW: colors[3]}
-consistency_cmap = {CA_LAB_RELIABLE: colors[2], CA_LAB_ACCEPTABLE: colors[1], CA_LAB_UNRELIABLE: colors[3]}
-binary_cmap = {BINARY_LOW: '#1E88E5', BINARY_HIGH: '#FF0D57'}
+GREEN = "#255D38"
+GOLD = "#BB822F"
+RED = "#B4463A"
+quality_cmap = {DIS_GOOD: GREEN, DIS_OK: "#407B9C", DIS_POOR: GOLD, DIS_NEED_REVIEW: RED}
+consistency_cmap = {CA_LAB_RELIABLE: GREEN, CA_LAB_ACCEPTABLE: GOLD, CA_LAB_UNRELIABLE: RED}
+binary_cmap = {BINARY_LOW: GOLD, BINARY_HIGH: GREEN}

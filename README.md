@@ -1,6 +1,11 @@
 # WUCT Exam Review
 Quantification of exam statistics for analysis of question quality.
 
+Run `streamlit run question_analysis.py` from the project root to load the WUCT theme.
+Open **Demo analysis** to explore a fictional ten-question exam with 100 students in each
+of two divisions. The demo generates its scores from a fixed random seed, uses the same
+analysis as CSV uploads, and labels its downloadable HTML report as fictional.
+
 
 ## Preparations
 ***Download*** grades from [Gradescope](https://www.gradescope.com) as a **csv file**.

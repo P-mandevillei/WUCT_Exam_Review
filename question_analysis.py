@@ -5,18 +5,11 @@ import pandas as pd
 import streamlit as st
 
 from analysis import build_report_model
+from demo import demo_model, show_example
+from design import HOME, configure, demo_card, masthead
 from helper import normalize_total_sc
 from html_report import count_report_plots, generate_html_report
 from plots import exam_stats, render_comparison, render_single_exam
-
-
-st.title("WUCT Exam Review")
-
-sc_files = st.file_uploader(
-    "Upload scores here. Make sure you downloaded the scores from GradeScope as csv files.",
-    type="csv",
-    accept_multiple_files=True,
-)
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -56,7 +49,7 @@ def comparison_mode_tabs(comparison, key_prefix):
 
 
 @st.fragment
-def report_selector(report_model):
+def report_selector(report_model, *, demo=False):
     """Render the dynamic pair selector and downloadable static report."""
 
     st.header("Generate HTML Report")
@@ -69,7 +62,7 @@ def report_selector(report_model):
     if len(names) < 2:
         st.info("Upload at least two exams to add a pairwise comparison.")
 
-    upload_key = hashlib.sha256("\0".join(names).encode("utf-8")).hexdigest()[:12]
+    upload_key = "demo" if demo else hashlib.sha256("\0".join(names).encode("utf-8")).hexdigest()[:12]
     count_key = f"html_report_pair_count_{upload_key}"
     result_key = f"html_report_result_{upload_key}"
     if count_key not in st.session_state:
@@ -99,8 +92,7 @@ def report_selector(report_model):
             )
         selected_pairs.append((lower_name, higher_name))
 
-    add_column, remove_column, _ = st.columns([0.2, 0.2, 0.6])
-    with add_column:
+    with st.container(horizontal=True):
         st.button(
             "Add comparison",
             disabled=len(names) < 2,
@@ -108,7 +100,6 @@ def report_selector(report_model):
             on_click=adjust_pair_count,
             args=(1,),
         )
-    with remove_column:
         st.button(
             "Remove last",
             disabled=st.session_state[count_key] == 0,
@@ -158,6 +149,7 @@ def report_selector(report_model):
                     report_model,
                     selected_pairs,
                     progress_callback=update_plot_progress,
+                    demo=demo,
                 )
             st.session_state[result_key] = {
                 "data": report_bytes,
@@ -170,7 +162,7 @@ def report_selector(report_model):
         st.download_button(
             "Download HTML Report",
             data=result["data"],
-            file_name="WUCT_Exam_Review_Report.html",
+            file_name="WUCT_Demo_Report.html" if demo else "WUCT_Exam_Review_Report.html",
             mime="text/html",
             key=f"html_report_download_{upload_key}",
         )
@@ -181,36 +173,24 @@ def report_selector(report_model):
             )
 
 
-if sc_files:
-    file_payloads = tuple(
-        (sc_file.name[:-4], sc_file.getvalue()) for sc_file in sc_files
-    )
-
-    try:
-        model = build_cached_report_model(file_payloads)
-    except ValueError as exc:
-        st.error(str(exc))
-        st.stop()
-
+def render_analysis(model, *, demo=False):
+    st.divider()
     exam_stats(model.stats, model.total_scores)
 
+    st.divider()
     st.header("Question Breakdown")
 
     @st.fragment()
     def question_breakdown():
-        selected_name = st.selectbox(
-            label=(
-                "Select a scores set to view analysis. If comparing, this is the "
-                "lower division."
-            ),
+        first, second = st.columns(2)
+        selected_name = first.selectbox(
+            label="Select an exam (lower division)",
             options=model.names,
         )
-        compare_name = st.selectbox(
-            label=(
-                "Select a second scores set to compare (optional). This is the "
-                "higher division."
-            ),
+        compare_name = second.selectbox(
+            label="Select a second scores set (higher division, optional)",
             options=[None] + [name for name in model.names if name != selected_name],
+            index=1 if demo else 0,
             format_func=lambda value: (
                 "None" if value is None else value.replace("_", " ")
             ),
@@ -233,4 +213,69 @@ if sc_files:
             )
 
     question_breakdown()
-    report_selector(model)
+    st.divider()
+    report_selector(model, demo=demo)
+
+
+def review():
+    masthead(
+        "Exam Review",
+        "Analyze exam scores, compare divisions, and identify questions that need review.",
+    )
+    upload, example = st.columns([1.8, 1], gap="large")
+    with upload:
+        st.header("Upload scores", anchor=False)
+        st.write("Select one or more CSV files exported from Gradescope.")
+        files = st.file_uploader(
+            "Upload Gradescope scores", type="csv", accept_multiple_files=True,
+            label_visibility="collapsed", key="scores",
+        )
+        with st.expander("CSV format guide", icon=":material/table_view:"):
+            st.write(
+                "Use one row per student. Include `Name`, `Total Score`, and one "
+                "column per question. Include a decimal in each point value."
+            )
+            st.code(
+                "Name,Total Score,Question 1 (5.0 pts),Question 2 (5.0 pts)\n"
+                "Student 1,8,3,5\n"
+                "Student 2,5,2,3\n"
+                "Student 3,9,5,4\n"
+                "Student 4,3,1,2",
+                language="csv",
+            )
+            st.caption("To compare divisions, use matching question columns and unique filenames.")
+    with example:
+        demo_card(demo_page)
+
+    if files:
+        payloads = tuple((file.name[:-4], file.getvalue()) for file in files)
+        try:
+            model = build_cached_report_model(payloads)
+        except (ValueError, KeyError) as exc:
+            st.error(f"Check the CSV format and column names. {exc}")
+            return
+        render_analysis(model)
+
+
+def demo():
+    masthead(
+        "Demo Analysis",
+        "Explore a 10-question exam with 100 students in each division. "
+        "All students and scores are fictional.",
+    )
+    model = demo_model()
+    show_example(model)
+    render_analysis(model, demo=True)
+
+
+configure()
+demo_page = st.Page(demo, title="Demo analysis", url_path="demo")
+page = st.navigation(
+    [
+        st.Page(review, title="Exam review", default=True),
+        demo_page,
+        st.Page(HOME, title="WUCT home ↗"),
+    ],
+    position="top",
+)
+page.run()
