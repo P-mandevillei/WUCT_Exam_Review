@@ -1,10 +1,18 @@
 <svg aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <g stroke="#a5dab1" stroke-width="1.6" fill="none" stroke-linecap="round">
-    <g opacity=".37">
-      <path d="M-42 99 31 57l73 42v84l-73 42-73-42ZM104 99l73-42 73 42v84l-73 42-73-42M177 57v-84M31 225v84M177 225v84l73 42M250 99l73-42 56 32M250 183l73 42"/>
-      <path d="M40 69 93 100M93 181l-53 31M117 107v68M179 71l58 34M237 177l-58 34M188 300v-67"/>
-      <path d="M1106 242l76-44v-86l75-43 75 43v86l-75 43-75-43M1257 69v-86M1332 112l75-43 75 43v86l-75 43-75-43M1407 241v86M1182 112l-61-35M1257 241v63"/>
-      <path d="M1194 120v71M1206 199l51 29M1264 85l54 32M1345 120l61-36M1345 191l61 35"/>
+    <!-- Each naphthalene core has five double bonds, one per ring carbon.
+         Side chains use single bonds. Hydrogens are implicit. -->
+    <g id="left" opacity=".37">
+      <path d="M-42 99 31 57 104 99 177 57 250 99 250 183 177 225 104 183 31 225 -42 183Z M104 99V183"/>
+      <!-- The shared edge is double. -->
+      <path d="M-30 106 31 71 M116 106V176 M177 71 238 106 M238 176 177 211 M31 211 -30 176"/>
+      <path d="M177 57V-27 M31 225V309 M177 225V309L250 351 M250 99 323 57 379 89 M250 183 323 225"/>
+    </g>
+    <g id="right" opacity=".37">
+      <path d="M1182 112 1257 69 1332 112 1407 69 1482 112 1482 198 1407 241 1332 198 1257 241 1182 198Z M1332 112V198"/>
+      <!-- Here the double bonds alternate around the perimeter. -->
+      <path d="M1194 119 1257 83 M1344 119 1407 83 M1470 119V191 M1407 227 1344 191 M1257 227 1194 191"/>
+      <path d="M1182 198 1106 242 M1257 69V-17 M1407 241V327 M1182 112 1121 77 M1257 241V304"/>
     </g>
     <g fill="#255d38" stroke-width="2" opacity=".75">
       <circle cx="31" cy="57" r="10"/><circle cx="104" cy="183" r="14"/>
