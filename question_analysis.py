@@ -275,6 +275,7 @@ page = st.navigation(
         st.Page(review, title="Exam review", default=True),
         demo_page,
         st.Page(HOME, title="WUCT home ↗"),
+        st.Page("https://wuct-exam-analysis.streamlit.app/", title="Difficulty Prediction ↗")
     ],
     position="top",
 )
